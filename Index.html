@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Micrófono Continuo - Almacén</title>
+  <style>
+    body { font-family: system-ui; text-align: center; background: #1e293b; color: white; padding: 40px 20px; }
+    .pulse { width: 80px; height: 80px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 20px; animation: pulseAnim 2s infinite; }
+    @keyframes pulseAnim { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+  </style>
+</head>
+<body>
+  <div class="pulse">🎤</div>
+  <h2>Micrófono Activo</h2>
+  <p>Di "Almacén" seguido de tu comando...</p>
+
+  <script>
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognizer = new SpeechRecognitionCtor();
+    
+    recognizer.lang = 'es-MX';
+    // continuous = true hace que NO se apague cuando dejas de hablar
+    recognizer.continuous = true; 
+    recognizer.interimResults = false;
+    
+    recognizer.onresult = (e) => {
+      // Tomamos la última frase que dijiste
+      const ultimaFrase = e.results[e.results.length - 1][0].transcript.trim().toLowerCase();
+      
+      // Enviamos la frase al Google Sheets si contiene la palabra "almacén"
+      if (ultimaFrase.includes("almacén") || ultimaFrase.includes("almacen")) {
+        if(window.opener) {
+          window.opener.postMessage({ tipo: 'comando_voz', texto: ultimaFrase }, "*");
+        }
+      }
+    };
+
+    recognizer.onend = () => {
+      // Si por alguna razón se apaga, lo volvemos a prender automáticamente
+      recognizer.start(); 
+    };
+
+    recognizer.start();
+  </script>
+</body>
+</html>
